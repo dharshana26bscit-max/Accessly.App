@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_constants.dart';
-import '../../core/models/accessibility_category.dart';
 import '../../core/theme/app_theme.dart';
 import '../explore/categories_screen.dart';
 import '../profile/profile_screen.dart';
