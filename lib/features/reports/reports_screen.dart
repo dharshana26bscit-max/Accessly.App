@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/models/accessibility_category.dart';
 import '../../core/models/accessibility_report.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/report_service.dart';
@@ -13,7 +14,10 @@ class ReportsScreen extends StatefulWidget {
 
 class _ReportsScreenState extends State<ReportsScreen> {
   final _reportService = ReportService();
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
   String _selectedStatus = 'All';
+  String _selectedCategory = 'All';
 
   static const List<String> _statuses = [
     'All',
@@ -21,6 +25,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
     'In Progress',
     'Resolved',
   ];
+
+  late final List<String> _categories = [
+    'All',
+    ...AccessibilityCategory.defaults.map((c) => c.label),
+  ];
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   Color _statusColor(String status) {
     switch (status) {
@@ -64,13 +79,102 @@ class _ReportsScreenState extends State<ReportsScreen> {
       body: SafeArea(
         child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (value) {
+                  setState(() => _searchQuery = value.trim().toLowerCase());
+                },
+                decoration: InputDecoration(
+                  hintText: 'Search reports by title, place, or category...',
+                  hintStyle: const TextStyle(
+                    color: AppTheme.mutedText,
+                    fontSize: 13.5,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppTheme.primaryBlue,
+                  ),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          tooltip: 'Clear search',
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: AppTheme.mutedText,
+                          ),
+                        )
+                      : null,
+                  filled: true,
+                  fillColor: AppTheme.pureWhite,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppTheme.subtleBorder),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(color: AppTheme.subtleBorder),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AppTheme.primaryBlue,
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+              ),
+            ),
             SizedBox(
-              height: 52,
+              height: 46,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
-                  vertical: 8,
+                  vertical: 4,
+                ),
+                itemCount: _categories.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final category = _categories[index];
+                  final selected = category == _selectedCategory;
+                  return ChoiceChip(
+                    selected: selected,
+                    onSelected: (_) =>
+                        setState(() => _selectedCategory = category),
+                    label: Text(category),
+                    selectedColor: AppTheme.primaryBlue,
+                    backgroundColor: AppTheme.pureWhite,
+                    labelStyle: TextStyle(
+                      color: selected ? AppTheme.pureWhite : AppTheme.deepNavy,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12.5,
+                    ),
+                    side: BorderSide(
+                      color: selected
+                          ? AppTheme.primaryBlue
+                          : AppTheme.subtleBorder,
+                    ),
+                    showCheckmark: false,
+                  );
+                },
+              ),
+            ),
+            SizedBox(
+              height: 46,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
                 ),
                 itemCount: _statuses.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 8),
@@ -82,16 +186,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     onSelected: (_) =>
                         setState(() => _selectedStatus = status),
                     label: Text(status),
-                    selectedColor: AppTheme.primaryBlue,
-                    backgroundColor: AppTheme.pureWhite,
+                    selectedColor: AppTheme.royalBlue,
+                    backgroundColor: AppTheme.skyTint,
                     labelStyle: TextStyle(
                       color: selected ? AppTheme.pureWhite : AppTheme.deepNavy,
                       fontWeight: FontWeight.w600,
-                      fontSize: 13,
+                      fontSize: 12.5,
                     ),
                     side: BorderSide(
                       color: selected
-                          ? AppTheme.primaryBlue
+                          ? AppTheme.royalBlue
                           : AppTheme.subtleBorder,
                     ),
                     showCheckmark: false,
@@ -109,11 +213,18 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       ? AccessibilityReport.sampleReports
                       : snapshot.data!;
 
-                  final reports = _selectedStatus == 'All'
-                      ? allReports
-                      : allReports
-                          .where((r) => r.status == _selectedStatus)
-                          .toList();
+                  final reports = allReports.where((r) {
+                    final matchesStatus =
+                        _selectedStatus == 'All' || r.status == _selectedStatus;
+                    final matchesCategory = _selectedCategory == 'All' ||
+                        r.category == _selectedCategory;
+                    final matchesSearch = _searchQuery.isEmpty ||
+                        r.title.toLowerCase().contains(_searchQuery) ||
+                        r.description.toLowerCase().contains(_searchQuery) ||
+                        r.locationName.toLowerCase().contains(_searchQuery) ||
+                        r.category.toLowerCase().contains(_searchQuery);
+                    return matchesStatus && matchesCategory && matchesSearch;
+                  }).toList();
 
                   return ListView(
                     padding: const EdgeInsets.all(16),
