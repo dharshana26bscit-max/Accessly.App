@@ -27,4 +27,8 @@ class ReportService {
       'upvotes': FieldValue.increment(1),
     });
   }
+
+  Future<void> submitReport(AccessibilityReport report) async {
+    await _collection.add(report.toMap());
+  }
 }

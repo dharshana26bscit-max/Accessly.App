@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/models/accessibility_report.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/report_service.dart';
+import 'submit_report_screen.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -48,6 +49,17 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Nearby Reports'),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const SubmitReportScreen()),
+          );
+        },
+        backgroundColor: AppTheme.primaryBlue,
+        foregroundColor: AppTheme.pureWhite,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Report Issue'),
       ),
       body: SafeArea(
         child: Column(
