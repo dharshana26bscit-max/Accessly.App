@@ -41,3 +41,6 @@ cd..
 gi[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]g[BACKSPACE]
 git_pull_--rebase_origin_main
 git_status
+git_add_.
+h[BACKSPACE]git_commit_-m_[RSHIFT]'updated_accss[BACKSPACE][BACKSPACE]essly_app[RSHIFT]'
+g[BACKSPACE]git_pull_--t[BACKSPACE]rebase_origin_main
