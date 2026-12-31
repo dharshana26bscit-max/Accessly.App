@@ -2,6 +2,29 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
 
+class _CategoryItem {
+  final String label;
+  final IconData icon;
+
+  const _CategoryItem({required this.label, required this.icon});
+}
+
+class _UpdateItem {
+  final String tag;
+  final String title;
+  final String description;
+  final String time;
+  final IconData icon;
+
+  const _UpdateItem({
+    required this.tag,
+    required this.title,
+    required this.description,
+    required this.time,
+    required this.icon,
+  });
+}
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -11,6 +34,43 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  int _selectedCategory = 0;
+
+  static const List<_CategoryItem> _categories = [
+    _CategoryItem(label: 'All', icon: Icons.grid_view_rounded),
+    _CategoryItem(label: 'Mobility', icon: Icons.accessible_rounded),
+    _CategoryItem(label: 'Vision', icon: Icons.visibility_rounded),
+    _CategoryItem(label: 'Hearing', icon: Icons.hearing_rounded),
+    _CategoryItem(label: 'Cognitive', icon: Icons.psychology_rounded),
+    _CategoryItem(label: 'Speech', icon: Icons.record_voice_over_rounded),
+  ];
+
+  static const List<_UpdateItem> _updates = [
+    _UpdateItem(
+      tag: 'NEW PLACE',
+      title: 'Central Library Ramp Verified',
+      description:
+          'Step-free entrance, elevator access, and tactile paving confirmed by the community.',
+      time: '2h ago',
+      icon: Icons.verified_rounded,
+    ),
+    _UpdateItem(
+      tag: 'FEATURE',
+      title: 'High-Contrast Reading Mode',
+      description:
+          'Enhanced text clarity and larger tap targets are now available across every screen.',
+      time: 'Today',
+      icon: Icons.auto_awesome_rounded,
+    ),
+    _UpdateItem(
+      tag: 'COMMUNITY',
+      title: 'Accessible Transit Alert',
+      description:
+          'Metro Station North elevator maintenance is complete and operating normally.',
+      time: 'Yesterday',
+      icon: Icons.directions_transit_rounded,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -48,24 +108,23 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            _buildHeroBanner(context),
-            const SizedBox(height: 20),
-            const Text(
-              'Quick Tools',
-              style: TextStyle(
-                color: AppTheme.deepNavy,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 12),
+            _buildGreetingAndSearch(),
+            const SizedBox(height: 16),
+            _buildHeroBanner(),
+            const SizedBox(height: 22),
+            _buildSectionHeader('Accessibility Categories', 'See all'),
+            const SizedBox(height: 10),
+            _buildCategoriesRow(),
+            const SizedBox(height: 22),
+            _buildSectionHeader('Quick Tools', 'Customize'),
+            const SizedBox(height: 10),
             GridView.count(
               crossAxisCount: 2,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              childAspectRatio: 1.15,
+              childAspectRatio: 1.18,
               children: const [
                 _FeatureCard(
                   icon: Icons.record_voice_over_rounded,
@@ -89,8 +148,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
-            _buildStatusCard(),
+            const SizedBox(height: 22),
+            _buildSectionHeader('Latest Updates', 'View all'),
+            const SizedBox(height: 10),
+            ..._updates.map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _UpdateCard(item: item),
+              ),
+            ),
           ],
         ),
       ),
@@ -130,7 +196,60 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHeroBanner(BuildContext context) {
+  Widget _buildGreetingAndSearch() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Good Day 👋',
+          style: TextStyle(
+            color: AppTheme.deepNavy,
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Explore inclusive tools, places, and live updates.',
+          style: TextStyle(color: AppTheme.mutedText, fontSize: 13.5),
+        ),
+        const SizedBox(height: 14),
+        TextField(
+          decoration: InputDecoration(
+            hintText: 'Search accessible places or tools...',
+            hintStyle: const TextStyle(color: AppTheme.mutedText, fontSize: 14),
+            prefixIcon: const Icon(
+              Icons.search_rounded,
+              color: AppTheme.primaryBlue,
+            ),
+            filled: true,
+            fillColor: AppTheme.pureWhite,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppTheme.subtleBorder),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(color: AppTheme.subtleBorder),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(
+                color: AppTheme.primaryBlue,
+                width: 1.5,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHeroBanner() {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -167,12 +286,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           const Text(
-            'Welcome to ACCESSLY',
+            'Your Accessibility Hub',
             style: TextStyle(
               color: AppTheme.pureWhite,
-              fontSize: 22,
+              fontSize: 21,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -181,11 +300,11 @@ class _HomeScreenState extends State<HomeScreen> {
             AppConstants.appTagline,
             style: TextStyle(
               color: AppTheme.pureWhite.withValues(alpha: 0.9),
-              fontSize: 14,
+              fontSize: 13.5,
               height: 1.4,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           ElevatedButton.icon(
             onPressed: () {},
             style: ElevatedButton.styleFrom(
@@ -193,58 +312,73 @@ class _HomeScreenState extends State<HomeScreen> {
               foregroundColor: AppTheme.primaryBlue,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             ),
-            icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-            label: const Text('Get Started'),
+            icon: const Icon(Icons.explore_rounded, size: 18),
+            label: const Text('Explore Nearby'),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildStatusCard() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppTheme.skyTint,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: const Icon(
-                Icons.verified_user_rounded,
-                color: AppTheme.primaryBlue,
-                size: 26,
-              ),
-            ),
-            const SizedBox(width: 14),
-            const Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Accessibility Ready',
-                    style: TextStyle(
-                      color: AppTheme.deepNavy,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                    ),
-                  ),
-                  SizedBox(height: 3),
-                  Text(
-                    'High-contrast blue & white theme active for optimal clarity.',
-                    style: TextStyle(
-                      color: AppTheme.mutedText,
-                      fontSize: 13,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+  Widget _buildSectionHeader(String title, String actionLabel) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: AppTheme.deepNavy,
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+          ),
         ),
+        Text(
+          actionLabel,
+          style: const TextStyle(
+            color: AppTheme.primaryBlue,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCategoriesRow() {
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _categories.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final item = _categories[index];
+          final selected = index == _selectedCategory;
+          return ChoiceChip(
+            selected: selected,
+            onSelected: (_) => setState(() => _selectedCategory = index),
+            avatar: Icon(
+              item.icon,
+              size: 18,
+              color: selected ? AppTheme.pureWhite : AppTheme.primaryBlue,
+            ),
+            label: Text(item.label),
+            labelStyle: TextStyle(
+              color: selected ? AppTheme.pureWhite : AppTheme.deepNavy,
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+            ),
+            selectedColor: AppTheme.primaryBlue,
+            backgroundColor: AppTheme.pureWhite,
+            side: BorderSide(
+              color: selected ? AppTheme.primaryBlue : AppTheme.subtleBorder,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(22),
+            ),
+            showCheckmark: false,
+          );
+        },
       ),
     );
   }
@@ -268,7 +402,7 @@ class _FeatureCard extends StatelessWidget {
         onTap: () {},
         borderRadius: BorderRadius.circular(18),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(14),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -279,7 +413,7 @@ class _FeatureCard extends StatelessWidget {
                   color: AppTheme.skyTint,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: AppTheme.primaryBlue, size: 24),
+                child: Icon(icon, color: AppTheme.primaryBlue, size: 22),
               ),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -289,7 +423,7 @@ class _FeatureCard extends StatelessWidget {
                     style: const TextStyle(
                       color: AppTheme.deepNavy,
                       fontWeight: FontWeight.w700,
-                      fontSize: 15,
+                      fontSize: 14.5,
                     ),
                   ),
                   const SizedBox(height: 2),
@@ -301,6 +435,95 @@ class _FeatureCard extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _UpdateCard extends StatelessWidget {
+  final _UpdateItem item;
+
+  const _UpdateCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        onTap: () {},
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppTheme.skyTint,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(item.icon, color: AppTheme.primaryBlue, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppTheme.skyTint,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(
+                            item.tag,
+                            style: const TextStyle(
+                              color: AppTheme.primaryBlue,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          item.time,
+                          style: const TextStyle(
+                            color: AppTheme.mutedText,
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      item.title,
+                      style: const TextStyle(
+                        color: AppTheme.deepNavy,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      item.description,
+                      style: const TextStyle(
+                        color: AppTheme.mutedText,
+                        fontSize: 12.5,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
