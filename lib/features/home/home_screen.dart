@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/models/accessibility_category.dart';
 import '../../core/theme/app_theme.dart';
+import '../explore/categories_screen.dart';
 import '../profile/profile_screen.dart';
 
 class _CategoryItem {
@@ -39,11 +41,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
   static const List<_CategoryItem> _categories = [
     _CategoryItem(label: 'All', icon: Icons.grid_view_rounded),
-    _CategoryItem(label: 'Mobility', icon: Icons.accessible_rounded),
-    _CategoryItem(label: 'Vision', icon: Icons.visibility_rounded),
-    _CategoryItem(label: 'Hearing', icon: Icons.hearing_rounded),
-    _CategoryItem(label: 'Cognitive', icon: Icons.psychology_rounded),
-    _CategoryItem(label: 'Speech', icon: Icons.record_voice_over_rounded),
+    _CategoryItem(label: 'Wheelchair Access', icon: Icons.accessible_rounded),
+    _CategoryItem(label: 'Ramps', icon: Icons.trending_up_rounded),
+    _CategoryItem(label: 'Footpaths', icon: Icons.directions_walk_rounded),
+    _CategoryItem(label: 'Elevators', icon: Icons.elevator_rounded),
+    _CategoryItem(label: 'Parking', icon: Icons.local_parking_rounded),
+    _CategoryItem(label: 'Public Facilities', icon: Icons.wc_rounded),
   ];
 
   static const List<_UpdateItem> _updates = [
@@ -76,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: _selectedIndex == 3
+      appBar: (_selectedIndex == 1 || _selectedIndex == 3)
           ? null
           : AppBar(
         title: Row(
@@ -107,9 +110,11 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      body: _selectedIndex == 3
-          ? const ProfileScreen()
-          : SafeArea(
+      body: _selectedIndex == 1
+          ? const CategoriesScreen()
+          : _selectedIndex == 3
+              ? const ProfileScreen()
+              : SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
