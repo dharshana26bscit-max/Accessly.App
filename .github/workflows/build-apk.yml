@@ -30,11 +30,15 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build smaller split-per-ABI release APKs
-        run: flutter build apk --release --split-per-abi
+      - name: Build compact mobile APK (arm64)
+        run: |
+          flutter build apk --release \
+            --target-platform android-arm64 \
+            --obfuscate \
+            --split-debug-info=build/debug-info
 
-      - name: Upload Smaller Release APKs Artifact
+      - name: Upload Compact Mobile APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: accessly-split-release-apks
-          path: build/app/outputs/flutter-apk/app-*-release.apk
+          name: accessly-mobile-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
