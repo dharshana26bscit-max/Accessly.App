@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
+import '../profile/profile_screen.dart';
 
 class _CategoryItem {
   final String label;
@@ -75,7 +76,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: _selectedIndex == 3
+          ? null
+          : AppBar(
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -104,7 +107,9 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      body: SafeArea(
+      body: _selectedIndex == 3
+          ? const ProfileScreen()
+          : SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
