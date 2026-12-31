@@ -30,11 +30,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build release APK
-        run: flutter build apk --release
+      - name: Build smaller split-per-ABI release APKs
+        run: flutter build apk --release --split-per-abi
 
-      - name: Upload Release APK Artifact
+      - name: Upload Smaller Release APKs Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: accessly-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: accessly-split-release-apks
+          path: build/app/outputs/flutter-apk/app-*-release.apk
