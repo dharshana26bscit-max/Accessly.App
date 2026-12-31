@@ -4,6 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../services/auth_service.dart';
 import '../home/home_screen.dart';
+import 'forgot_password_screen.dart';
 import 'registration_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -69,51 +70,14 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _showForgotPasswordDialog() async {
-    final resetController = TextEditingController(text: _emailController.text);
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Reset Password'),
-        content: TextField(
-          controller: resetController,
-          keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(
-            labelText: 'Email Address',
-            hintText: 'Enter your registered email',
-          ),
+  void _openForgotPassword() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ForgotPasswordScreen(
+          initialEmail: _emailController.text.trim(),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final email = resetController.text.trim();
-              if (email.isEmpty || !email.contains('@')) return;
-              Navigator.of(dialogContext).pop();
-              try {
-                await _authService.sendPasswordResetEmail(email);
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Password reset link sent to your email.'),
-                    backgroundColor: AppTheme.primaryBlue,
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
-              } on FirebaseAuthException catch (e) {
-                if (!mounted) return;
-                setState(() => _errorMessage = AuthService.getErrorMessage(e));
-              }
-            },
-            child: const Text('Send Link'),
-          ),
-        ],
       ),
     );
-    resetController.dispose();
   }
 
   InputDecoration _inputDecoration({
@@ -280,7 +244,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: _showForgotPasswordDialog,
+                    onPressed: _openForgotPassword,
                     child: const Text(
                       'Forgot Password?',
                       style: TextStyle(
